@@ -771,7 +771,7 @@ try{ const t = localStorage.getItem('dragonInk.theme'); const i = THEMES.findInd
    維修開關：只有一個，在老師管理中心（portalStatus/center-dragon，off:true＝維修中，Ben 在分享區 stats.html 切換）。
    維修中：以上連結都顯示「維修中」、不能玩、不記成績；?preview（老師預覽）不受影響；讀不到開關就照常放行。
    公開頁（沒有參數）：只開 食物、動物、顏色。
-   限台灣：老師管理中心「管理後台 → 遊戲開關」打開後（portalStatus/geo-dragon），台灣以外顯示鎖頭；
+   限台灣：分享區後台「管理 → 限台灣」打開後（portalStatus/geo-dragon），台灣以外顯示鎖頭；
    連結的老師在付費期間就不受限（班級、練習範圍看資料裡的 owner；?th= 連結看 ?o=老師uid）。判斷程式是上面的 HGTaiwan。
    ===================================================================== */
 const QSD = new URLSearchParams(location.search);

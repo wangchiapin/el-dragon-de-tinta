@@ -109,4 +109,4 @@ iPhone 版 Chrome 上，頁面可以捲動時，往下捲之後有時回不到�
 `node tests/run.js`（Playwright，4 個檔共約 420 項；說明見 `tests/README.md`）。2026-10-30 補：10 個主題各玩一局、繁簡×三種語言×拼音注音、暫停／鍵盤／拖曳／音樂／靜音、真的吃字加分扣命結算。
 
 ## 限台灣開關（2026-12-29，v1-16）
-老師管理中心的管理後台打開後（`portalStatus/geo-dragon`），台灣以外顯示 🔒 和「私訊我」；付費期間老師的班級、練習範圍、練習連結（`?o=老師uid`）不受限。國家用網路位置判斷（geojs → country.is → 裝置時區）。程式是 `index.html` 裡的 `HGTaiwan`（正本 game-kit `parts/twonly.js`），測試 `tests/test_geo.js`。
+分享區後台「🔧 管理 → 🔒 限台灣」打開後（`portalStatus/geo-dragon`），台灣以外顯示 🔒 和「私訊我」；付費期間老師的班級、練習範圍、練習連結（`?o=老師uid`）不受限。國家用網路位置判斷（geojs → country.is → 裝置時區）。程式是 `index.html` 裡的 `HGTaiwan`（正本 game-kit `parts/twonly.js`），測試 `tests/test_geo.js`。
