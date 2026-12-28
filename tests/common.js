@@ -66,4 +66,4 @@ async function watchItems(page){
 }
 const seen = page => page.evaluate(() => { clearInterval(window.__seenT); return window.__seen; });
 
-module.exports = { chromium, launch, open, ok, note, finish, txt, visible, themeBtns, st, settings, db, startPlay, toResult, watchItems, seen, THEMES, ZH, ALL_WORDS, KEY, C, M, CID, SEED, BASE, counts: () => ({ pass, fail }) };
+module.exports = { MOCK, chromium, launch, open, ok, note, finish, txt, visible, themeBtns, st, settings, db, startPlay, toResult, watchItems, seen, THEMES, ZH, ALL_WORDS, KEY, C, M, CID, SEED, BASE, counts: () => ({ pass, fail }) };

@@ -175,7 +175,7 @@ a.btn{text-decoration:none}
       <input class="namebox" id="nameInp" maxlength="16">
       <button class="btn" id="startBtn" data-i18n="start"></button>
       <a class="btn ghost" id="teacherLink" href="https://wangchiapin.github.io/profesor/#/home" data-i18n="teacher"></a>
-      <div class="ver" style="margin-top:14px">v1-15</div>
+      <div class="ver" style="margin-top:14px">v1-16</div>
       <div class="copy">© 2026 @cadadiaunosminutos_ben_chino ｜ 保留所有權利 / Todos los derechos reservados</div>
     </div>
   </div>
@@ -246,6 +246,49 @@ a.btn{text-decoration:none}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>
+/* 限台灣開關（2026-12-29）：後台打開後，台灣以外不能玩；付費老師建的連結，學生在國外照常能玩。
+   第一個套用：墨龍飛天。要套到別的遊戲：整段貼進 index.html（放在遊戲主程式前面），再照 README 第 19 條接上。
+   HGTaiwan.check('dragon', 老師uid或'') → Promise<true 可以玩｜false 要鎖住>
+   - 開關：中央專案 subscription-48d3c 的 portalStatus/geo-<遊戲代號> = {on:true|false}；沒有文件或讀不到＝不限制。
+   - 國家：先問 geojs，再問 country.is；兩個都連不上才看裝置時區（Asia/Taipei＝台灣）。
+   - 老師有沒有付費：讀 abroad_ok/<老師uid>。那裡永遠沒有文件，規則只在老師付費期間放行：404＝付費中、403＝沒付費；其他錯誤（網路問題）放行，不要誤擋付費老師的學生。
+   - 不用登入、不載入 Firebase 套件。擋不了 VPN，這是刻意接受的。 */
+window.HGTaiwan = (function () {
+  var DOCS = 'https://firestore.googleapis.com/v1/projects/subscription-48d3c/databases/(default)/documents/';
+  var KEY = '?key=AIzaSyCHZz8Hh7m45bJfZC9aK_f_NvUD-aUeuzU';
+  var GEO = ['https://get.geojs.io/v1/ip/country.json', 'https://api.country.is/'];
+  function get(url) {
+    var c = new AbortController(), t = setTimeout(function () { c.abort(); }, 4000);
+    return fetch(url, { signal: c.signal, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer-when-downgrade' }).then(function (r) {
+      return r.text().then(function (s) { var j = null; try { j = JSON.parse(s); } catch (e) {} return { status: r.status, body: j }; });
+    }).finally(function () { clearTimeout(t); });
+  }
+  async function isOn(game) {
+    try {
+      var r = await get(DOCS + 'portalStatus/geo-' + game + KEY), f = r.status === 200 && r.body && r.body.fields;
+      return !!(f && f.on && f.on.booleanValue === true);
+    } catch (e) { return false; }
+  }
+  async function inTaiwan() {
+    for (var i = 0; i < GEO.length; i++) {
+      try {
+        var r = await get(GEO[i]), cc = r.status === 200 && r.body && r.body.country;
+        if (/^[A-Za-z]{2}$/.test(cc || '')) return cc.toUpperCase() === 'TW';
+      } catch (e) {}
+    }
+    try { return Intl.DateTimeFormat().resolvedOptions().timeZone === 'Asia/Taipei'; } catch (e) { return true; }
+  }
+  async function ownerPaid(uid) {
+    if (!/^[A-Za-z0-9]{1,128}$/.test(uid || '')) return false;
+    try { return (await get(DOCS + 'abroad_ok/' + uid + KEY)).status !== 403; } catch (e) { return true; }
+  }
+  async function check(game, owner) {
+    return !(await isOn(game)) || (await inTaiwan()) || (await ownerPaid(owner));
+  }
+  return { check: check };
+})();
+</script>
 <script>
 /* ===== 靜音（關掉音樂和音效）— 開關放在 ⚙️ 設定裡 ===== */
 (function(){
@@ -364,6 +407,9 @@ const I18N = {
   optMusic:['背景音樂','背景音乐','Música de fondo','Music'],
   optSound:['音樂與音效','音乐与音效','Música y efectos','Music and sound effects'],
   maint:['維修中，請稍後再來','维修中，请稍后再来','En mantenimiento, vuelve más tarde','Under maintenance — please come back later'],
+  geoLock:['這個遊戲目前只限台灣','这个游戏目前只限台湾','Por ahora este juego solo está disponible en Taiwán','This game is only available in Taiwan for now'],
+  geoAsk:['想在台灣以外的地方玩，請私訊我','想在台湾以外的地方玩，请私信我','¿Quieres jugar desde otro país? Escríbeme','Want to play from another country? Message me'],
+  geoBtn:['私訊我','私信我','Enviar mensaje','Message me'],
   linkBad:['這個連結已失效，請向老師確認','这个连结已失效，请向老师确认','Este enlace ya no es válido; pregunta a tu profesor','This link is no longer valid — please ask your teacher'],
   linkOff:['暫時連不上，請稍後再試','暂时连不上，请稍后再试','No se pudo conectar; inténtalo más tarde','Could not connect — please try again later'],
   noteClass:['班級模式：請輸入名字，成績會自動回傳給老師','班级模式：请输入名字，成绩会自动回传给老师','Modo de clase: escribe tu nombre; tu resultado se enviará al profesor','Class mode: enter your name — your score is sent to your teacher'],
@@ -725,6 +771,8 @@ try{ const t = localStorage.getItem('dragonInk.theme'); const i = THEMES.findInd
    維修開關：只有一個，在老師管理中心（portalStatus/center-dragon，off:true＝維修中，Ben 在分享區 stats.html 切換）。
    維修中：以上連結都顯示「維修中」、不能玩、不記成績；?preview（老師預覽）不受影響；讀不到開關就照常放行。
    公開頁（沒有參數）：只開 食物、動物、顏色。
+   限台灣：老師管理中心「管理後台 → 遊戲開關」打開後（portalStatus/geo-dragon），台灣以外顯示鎖頭；
+   連結的老師在付費期間就不受限（班級、練習範圍看資料裡的 owner；?th= 連結看 ?o=老師uid）。判斷程式是上面的 HGTaiwan。
    ===================================================================== */
 const QSD = new URLSearchParams(location.search);
 const KNOWN = new Set(THEMES.map(t=>t.id));
@@ -734,6 +782,8 @@ const TH_IDS = String(QSD.get('th')||'').toLowerCase().split(/[-,_]/).filter(x=>
 const SET_P = String(QSD.get('d')||'').toLowerCase();
 const SET_MODE = /^[a-z0-9]{8,32}$/.test(SET_P);
 const SPECIAL = CLASS_MODE || TH_IDS.length > 0 || SET_MODE;
+const IG_DM = 'https://ig.me/m/cadadiaunosminutos_ben_chino';
+let LOCKED = false, geoDone = false, setOwner = '';   // 限台灣：LOCKED＝不能玩；geoDone＝檢查完了
 let MAINT = false;   // 老師中心維修中（linkBoot 讀到 off:true 才會是 true）
 const PUBLIC_FREE = ['food','animal','color'];
 const CUSTOM_MAX = 30, CUSTOM_WORDS_MAX = 200;   // 一般老師 3 個主題、每個 40 詞；管理員帳號放寬到 30／200
@@ -759,7 +809,10 @@ function showFatal(key){
   const [zh, sm] = pair(key);
   const d = document.createElement('div'); d.id = 'fatal';
   d.style.cssText = 'position:fixed;inset:0;z-index:9998;display:flex;align-items:center;justify-content:center;padding:18px;background:#f2ece0';
-  d.innerHTML = '<div class="card"><div style="font-size:22px;letter-spacing:4px;line-height:1.6;font-family:var(--kai)">'+zh+'</div>'+(sm?'<div style="font-size:13px;color:var(--ink2);margin-top:8px">'+sm+'</div>':'')+'</div>';
+  const lock = key === 'geoLock', [az, as] = pair('geoAsk'), [bz, bs] = pair('geoBtn');
+  d.innerHTML = '<div class="card">'+(lock?'<div style="font-size:44px;line-height:1.2">🔒</div>':'')+'<div style="font-size:22px;letter-spacing:4px;line-height:1.6;font-family:var(--kai)">'+zh+'</div>'+(sm?'<div style="font-size:13px;color:var(--ink2);margin-top:8px">'+sm+'</div>':'')+
+    (lock?'<div style="font-size:15px;margin-top:16px">'+az+'</div>'+(as?'<div style="font-size:13px;color:var(--ink2);margin-top:4px">'+as+'</div>':'')+
+      '<a class="btn" id="geoDm" target="_blank" rel="noopener" style="margin-top:14px" href="'+IG_DM+'"><span class="zh">'+bz+'</span>'+(bs?'<small>'+bs+'</small>':'')+'</a>':'')+'</div>';
   document.body.appendChild(d);
 }
 function renderModeNote(){
@@ -881,6 +934,7 @@ async function checkMaint(){
     if(m.exists && m.data().off === true) MAINT = true;
   }catch(e){ console.warn('maint check failed', e); }
 }
+let startWaiting = false;   // 玩家在檢查完成前就按了開始
 async function linkBoot(){
   ensureThemeIdx(); renderModeNote();
   if(!linkReady){
@@ -890,12 +944,17 @@ async function linkBoot(){
     try{
       const jobs = [];
       if(CLASS_MODE) jobs.push(fetchClass().then(d => { classData = d; }));
-      if(SET_MODE) jobs.push(fetchSet().then(applySet));
+      if(SET_MODE) jobs.push(fetchSet().then(d => { setOwner = String(d.owner||''); applySet(d); }));
       await Promise.all(jobs);
     }catch(e){ console.warn(e); showFatal(e && e.code === 'not-found' ? 'linkBad' : 'linkOff'); return; }
-    linkReady = true;
   }
+  // 限台灣（公開頁也要查）。?preview 不能跳過，不然大家在網址後面加這個字就能玩
+  LOCKED = !(await HGTaiwan.check('dragon', (classData && classData.owner) || setOwner || QSD.get('o') || ''));
+  geoDone = true;
+  if(LOCKED){ startWaiting = false; showFatal('geoLock'); return; }
+  linkReady = true;
   ensureThemeIdx(); buildThemeGrid(); renderThemeChip();
+  if(startWaiting){ startWaiting = false; startGame(); }
 }
 
 // 遊戲數值
@@ -1846,7 +1905,7 @@ function showToast(key){
   clearTimeout(toastTimer); toastTimer = setTimeout(()=>$('toast').classList.remove('on'), 1100);
 }
 function buildThemeGrid(){
-  if(!linkReady || MAINT) return;
+  if(!linkReady || MAINT || LOCKED) return;
   const g = $('themeGrid'); g.innerHTML = '';
   THEMES.forEach((t,i)=>{
     if(!themeAllowed(t)) return;
@@ -1928,9 +1987,10 @@ $('infoScr').addEventListener('click', e=>{ if(e.target===$('infoScr')) closeInf
 
 $('dlgDone').addEventListener('click', closeSettings);
 $('startBtn').addEventListener('click', ()=>{
-  if(MAINT || !linkReady) return;
+  if(MAINT || LOCKED || !linkReady) return;
   if(CLASS_MODE && !$('nameInp').value.trim()){ $('nameInp').classList.add('need'); $('nameInp').focus(); return; }
   try{ localStorage.setItem('dragonInk.name', $('nameInp').value.trim()); }catch(e){}
+  if(!geoDone){ startWaiting = true; return; }   // 還在查「限台灣」：查完自動開始
   startGame();
 });
 $('againBtn').addEventListener('click', startGame);
