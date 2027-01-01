@@ -10,7 +10,7 @@ const L = {
   start:   { trad: '開始遊戲', simp: '开始游戏', es: 'Empezar', en: 'Start' },
   choose:  { trad: '選一個主題', simp: '选一个主题', es: 'Elige un tema', en: 'Pick a theme' },
   name:    { trad: '你的名字', simp: '你的名字', es: 'Tu nombre', en: 'Your name' },
-  teacher: { trad: '老師管理中心', simp: '老师管理中心', es: 'Centro para profesores', en: 'Teacher center' },
+  teacher: { trad: '華師工具箱', simp: '华师工具箱', es: 'Kit del profe', en: 'Teacher Toolkit' },
   chip:    { trad: '只吃：', simp: '只吃：', es: 'Solo come: ', en: 'Only eat: ' },
   pause:   { trad: '暫停', simp: '暂停', es: 'Pausa', en: 'Paused' },
   resume:  { trad: '繼續', simp: '继续', es: 'Continuar', en: 'Resume' },
@@ -46,7 +46,7 @@ const BOPOMOFO = /[ㄅ-ㄯ]/;
     ok(h1 === two('title', c.script, c.lang), tag + ' 標題：' + two('title', c.script, c.lang), h1);
     ok(await T.txt(page, '#startBtn') === two('start', c.script, c.lang), tag + ' 開始鈕', await T.txt(page, '#startBtn'));
     ok(await T.txt(page, '#menu .lbl') === two('choose', c.script, c.lang), tag + ' 「選一個主題」', await T.txt(page, '#menu .lbl'));
-    ok(await T.txt(page, '#teacherLink') === two('teacher', c.script, c.lang), tag + ' 老師管理中心按鈕', await T.txt(page, '#teacherLink'));
+    ok(await T.txt(page, '#teacherLink') === two('teacher', c.script, c.lang), tag + ' 華師工具箱按鈕', await T.txt(page, '#teacherLink'));
     const nameLbl = await page.$$eval('#menu .lbl', es => es[1].innerText.replace(/\s+/g, ' ').trim());
     ok(nameLbl === two('name', c.script, c.lang), tag + ' 「你的名字」標籤', nameLbl);
     const tb = (await T.themeBtns(page)).map(b => b.t);

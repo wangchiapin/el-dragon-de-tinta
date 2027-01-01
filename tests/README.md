@@ -13,7 +13,7 @@ node tests/run.js
 
 ## 內容（`test_game.js`，40 項）
 
-1. 公開頁主選單：「老師管理中心」按鈕有出現、連到 `https://wangchiapin.github.io/profesor/#/home`、雙行文字、位置在「開始遊戲」下面、只有 3 個公開主題
+1. 公開頁主選單：「華師工具箱」按鈕有出現、連到 `https://wangchiapin.github.io/profesor/#/home`、雙行文字、位置在「開始遊戲」下面、只有 3 個公開主題
 2. 設定：沒存過就用預設值；改簡體會寫進共用 `hanziGames.settings` 且不動語速與其他欄位；簡體＋英文、只有中文的按鈕文字
 3. 練習連結 `?th=`：看不到老師按鈕、只列指定主題
 4. 練習範圍連結 `?d=`：讀老師的範圍，內建＋自訂主題都出現

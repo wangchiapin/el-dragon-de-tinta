@@ -384,7 +384,7 @@ const I18N = {
   chooseTheme:['選一個主題','选一个主题','Elige un tema','Pick a theme'],
   name:['你的名字','你的名字','Tu nombre','Your name'],
   start:['開始遊戲','开始游戏','Empezar','Start'],
-  teacher:['老師管理中心','老师管理中心','Centro para profesores','Teacher center'],
+  teacher:['華師工具箱','华师工具箱','Kit del profe','Teacher Toolkit'],
   settings:['基本設定','基本设定','Ajustes','Settings'],
   dragHint:['👆 手指在畫面上拖動，龍就跟著移動。電腦：方向鍵、WASD 或滑鼠拖動。','👆 手指在画面上拖动，龙就跟着移动。电脑：方向键、WASD 或滑鼠拖动。',
     'Arrastra el dedo por la pantalla para mover al dragón. En computadora: flechas, WASD o arrastra con el ratón.','Drag your finger on the screen to move the dragon. On a computer: arrow keys, WASD or drag with the mouse.'],
@@ -777,11 +777,11 @@ let themeIdx = 0;
 try{ const t = localStorage.getItem('dragonInk.theme'); const i = THEMES.findIndex(x=>x.id===t); if(i>=0) themeIdx = i; }catch(e){}
 
 /* =====================================================================
-   班級連結／練習連結／自訂主題（訂閱功能，老師管理中心產生連結）
+   班級連結／練習連結／自訂主題（訂閱功能，華師工具箱產生連結）
    ?class=班級碼    班級模式：成績回傳給老師（老師要訂閱中）
    ?th=food-animal  練習連結：只開指定的內建主題（不記成績、不進公開排行榜）
-   ?d=範圍碼        練習範圍：內建主題＋老師自訂主題（存在老師管理中心資料庫）
-   維修開關：只有一個，在老師管理中心（portalStatus/center-dragon，off:true＝維修中，Ben 在分享區 stats.html 切換）。
+   ?d=範圍碼        練習範圍：內建主題＋老師自訂主題（存在華師工具箱資料庫）
+   維修開關：只有一個，在華師工具箱（portalStatus/center-dragon，off:true＝維修中，Ben 在分享區 stats.html 切換）。
    維修中：以上連結都顯示「維修中」、不能玩、不記成績；?preview（老師預覽）不受影響；讀不到開關就照常放行。
    公開頁（沒有參數）：只開 食物、動物、顏色。
    限台灣：分享區後台「管理 → 限台灣」打開後（portalStatus/geo-dragon），台灣以外每台裝置只能玩幾次（後台設定），
@@ -817,7 +817,7 @@ function showLock(){
     '<a class="btn" id="geoDm" target="_blank" rel="noopener" style="margin-top:18px;letter-spacing:.5px" href="'+IG_DM+'"><span>Escríbeme</span><small lang="en" style="font-size:12px">Message me</small></a></div>';
   document.body.appendChild(d);
 }
-let MAINT = false;   // 老師中心維修中（linkBoot 讀到 off:true 才會是 true）
+let MAINT = false;   // 華師工具箱維修中（linkBoot 讀到 off:true 才會是 true）
 const PUBLIC_FREE = ['food','animal','color'];
 const CUSTOM_MAX = 30, CUSTOM_WORDS_MAX = 200;   // 一般老師 3 個主題、每個 40 詞；管理員帳號放寬到 30／200
 const CENTRAL_CONFIG = {
@@ -2261,7 +2261,7 @@ window.__dragon = {
 })();
 </script>
 <script>
-/* 老師使用紀錄：在老師管理中心登入過的瀏覽器才載入（學生不會多載入），開始一局記一次。說明見 profesor 的 README、js/usage.js */
+/* 老師使用紀錄：在華師工具箱登入過的瀏覽器才載入（學生不會多載入），開始一局記一次。說明見 profesor 的 README、js/usage.js */
 try { if (location.hostname === 'wangchiapin.github.io' && localStorage.getItem('profesor.teacher')) { var tuS = document.createElement('script'); tuS.src = '/profesor/js/usage.js'; tuS.dataset.game = 'dragon'; document.body.appendChild(tuS); } } catch (e) {}
 </script>
 </body>

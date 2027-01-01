@@ -1,4 +1,4 @@
-// 墨龍飛天的自動測試：主選單與老師管理中心按鈕、設定、班級／練習／範圍連結、一局到結算、排行榜寫入
+// 墨龍飛天的自動測試：主選單與華師工具箱按鈕、設定、班級／練習／範圍連結、一局到結算、排行榜寫入
 // 用法：node tests/run.js（或設定 BASE_URL 後直接執行這個檔）
 let chromium; try{ ({ chromium } = require('playwright')); }catch(e){ ({ chromium } = require('/opt/npm-tools/node_modules/playwright')); }
 const fs = require('fs');
@@ -50,12 +50,12 @@ const db = (page, pid) => page.evaluate(p => window.__DB[p], pid);
 (async () => {
   const browser = await chromium.launch();
 
-  console.log('\n[1] 公開頁主選單與「老師管理中心」按鈕');
+  console.log('\n[1] 公開頁主選單與「華師工具箱」按鈕');
   { const { page, ctx, errors } = await open(browser);
-    ok(await visible(page, '#teacherLink'), '公開頁有老師管理中心按鈕');
-    ok(await page.$eval('#teacherLink', e => e.href) === HOME, '按鈕連到老師管理中心首頁 #/home', await page.$eval('#teacherLink', e => e.href));
+    ok(await visible(page, '#teacherLink'), '公開頁有華師工具箱按鈕');
+    ok(await page.$eval('#teacherLink', e => e.href) === HOME, '按鈕連到華師工具箱首頁 #/home', await page.$eval('#teacherLink', e => e.href));
     ok(await page.$eval('#teacherLink', e => e.classList.contains('ghost') && e.tagName === 'A'), '空心外框（ghost）的連結');
-    ok((await txt(page, '#teacherLink')) === '老師管理中心 Centro para profesores', '雙行：中文＋西文', await txt(page, '#teacherLink'));
+    ok((await txt(page, '#teacherLink')) === '華師工具箱 Kit del profe', '雙行：中文＋西文', await txt(page, '#teacherLink'));
     const box = await page.$eval('#teacherLink', e => { const r = e.getBoundingClientRect(); const s = document.getElementById('startBtn').getBoundingClientRect(); return { top: r.top, startBottom: s.bottom, h: r.height, right: r.right, vw: innerWidth }; });
     ok(box.top >= box.startBottom && box.h >= 44 && box.right <= box.vw, '在「開始遊戲」下面、高度夠按、沒有超出畫面', box);
     ok((await themes(page)).length === 3, '公開頁只有 3 個主題', await themes(page));
@@ -77,16 +77,16 @@ const db = (page, pid) => page.evaluate(p => window.__DB[p], pid);
     ok((await txt(page, '#startBtn')).startsWith('开始游戏'), '主選單立刻變簡體', await txt(page, '#startBtn'));
     await ctx.close(); }
   { const { page, ctx } = await open(browser, { ls: { [KEY]: JSON.stringify({ v: 1, script: 'simp', lang: 'en', phon: 'zhuyin', rate: 'fast' }) } });
-    ok((await txt(page, '#teacherLink')) === '老师管理中心 Teacher center', '簡體＋英文：老师管理中心／Teacher center', await txt(page, '#teacherLink'));
+    ok((await txt(page, '#teacherLink')) === '华师工具箱 Teacher Toolkit', '簡體＋英文：华师工具箱／Teacher Toolkit', await txt(page, '#teacherLink'));
     ok((await txt(page, '#startBtn')).startsWith('开始游戏'), '開始按鈕是簡體', await txt(page, '#startBtn'));
     await ctx.close(); }
   { const { page, ctx } = await open(browser, { ls: { [KEY]: JSON.stringify({ v: 1, script: 'trad', lang: 'zh', phon: 'off', rate: 'normal' }) } });
-    ok((await txt(page, '#teacherLink')) === '老師管理中心', '只有中文：一行，沒有小字', await txt(page, '#teacherLink'));
+    ok((await txt(page, '#teacherLink')) === '華師工具箱', '只有中文：一行，沒有小字', await txt(page, '#teacherLink'));
     await ctx.close(); }
 
   console.log('\n[3] 練習連結 ?th=：不顯示老師按鈕、只列指定主題');
   { const { page, ctx, errors } = await open(browser, { qs: '?th=food-animal' });
-    ok(!(await visible(page, '#teacherLink')), '練習連結看不到老師管理中心按鈕');
+    ok(!(await visible(page, '#teacherLink')), '練習連結看不到華師工具箱按鈕');
     ok((await themes(page)).length === 2, '只有 2 個主題', await themes(page));
     ok(errors.length === 0, '沒有程式錯誤', errors);
     await ctx.close(); }
@@ -94,7 +94,7 @@ const db = (page, pid) => page.evaluate(p => window.__DB[p], pid);
   console.log('\n[4] 練習範圍連結 ?d=：讀老師的範圍與自訂主題');
   { const { page, ctx, errors } = await open(browser, { qs: '?d=' + SET });
     await page.waitForFunction(() => document.querySelectorAll('#themeGrid button').length > 0, null, { timeout: 8000 }).catch(() => {});
-    ok(!(await visible(page, '#teacherLink')), '範圍連結看不到老師管理中心按鈕');
+    ok(!(await visible(page, '#teacherLink')), '範圍連結看不到華師工具箱按鈕');
     const t = await themes(page);
     ok(t.length === 2 && t.some(x => x.includes('我的主題')), '內建＋自訂主題各 1', t);
     ok(errors.length === 0, '沒有程式錯誤', errors);
@@ -107,7 +107,7 @@ const db = (page, pid) => page.evaluate(p => window.__DB[p], pid);
     ok(t.includes('這個連結已失效'), '班級碼不存在：顯示「這個連結已失效」', t);
     await ctx.close(); }
 
-  console.log('\n[5b] 2026-10-29：老師中心維修開關開啟 → 班級／練習／範圍連結都不能玩、不記成績；?preview 不受影響；公開頁照常');
+  console.log('\n[5b] 2026-10-29：華師工具箱維修開關開啟 → 班級／練習／範圍連結都不能玩、不記成績；?preview 不受影響；公開頁照常');
   for(const q of ['?class=' + CID, '?th=food', '?d=' + SET]){
     const { page, ctx, errors } = await open(browser, { qs: q, maint: true });
     await page.waitForSelector('#fatal', { timeout: 8000 }).catch(() => {});
@@ -126,7 +126,7 @@ const db = (page, pid) => page.evaluate(p => window.__DB[p], pid);
   { const { page, ctx, errors } = await open(browser, { qs: '?class=' + CID });
     await page.waitForFunction(() => !document.getElementById('classTag') || true);
     await page.waitForTimeout(800);
-    ok(!(await visible(page, '#teacherLink')), '班級連結看不到老師管理中心按鈕');
+    ok(!(await visible(page, '#teacherLink')), '班級連結看不到華師工具箱按鈕');
     await page.click('#startBtn');
     ok(await page.$eval('#nameInp', e => e.classList.contains('need')), '沒填名字不能開始（輸入框標紅）');
     ok((await page.evaluate(() => window.__dragon.state.state)) !== 'play', '還沒開始遊戲');
@@ -165,7 +165,7 @@ const db = (page, pid) => page.evaluate(p => window.__DB[p], pid);
     ok(lb && Object.keys(lb).length === 1 && mine.name === 'Beto' && mine.score === 150, '分數寫進公開排行榜（inkdragon_boards/食物/entries，一台裝置一筆）', lb);
     ok(await page.evaluate(() => localStorage.getItem('dragonInk.best.food')) === '150', '個人最高分記在這台裝置');
     await page.click('#toMenuBtn');
-    ok(await visible(page, '#teacherLink'), '回到主選單又看得到老師管理中心按鈕');
+    ok(await visible(page, '#teacherLink'), '回到主選單又看得到華師工具箱按鈕');
     ok(errors.length === 0, '沒有程式錯誤', errors);
     await ctx.close(); }
 
